@@ -1,8 +1,125 @@
-<!DOCTYPE html>
-<html>
-	<body>
-		<h1>Here is a test header!</h1>
-	</body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Security feed</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f2f5f7; --ink: #14202b; --muted: #5d6b78; --line: #d3dbe1; --accent: #0f6b7a; --field: #ffffff;
+  --on: #dcecef; --crit: #b3261e; --high: #8a5a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11181e; --ink: #e3e9ee; --muted: #93a1ad; --line: #27323b; --accent: #6cc4d3; --field: #17212a;
+    --on: #1d3a42; --crit: #ff8a80; --high: #f0b45b; }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; padding: 1.5rem 1rem 4rem; color: var(--ink); background: var(--bg);
+  font: 16px/1.55 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 46rem; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+#status { color: var(--muted); font-size: .9rem; margin: 0 0 1rem; min-height: 1.4em; }
+.bar { display: flex; gap: .5rem; margin-bottom: .6rem; }
+.bar input { flex: 1; }
+input[type=search], input[type=date], select { font: inherit; color: var(--ink); background: var(--field);
+  border: 1px solid var(--line); border-radius: 4px; padding: .4rem .5rem; width: 100%; }
+button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--ink);
+  border-radius: 4px; padding: .4rem .9rem; cursor: pointer; white-space: nowrap; }
+button:hover { background: var(--ink); color: var(--bg); }
+.chips, .active { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .6rem; }
+.spacer { flex: 1; }
+.chip { font-size: .85rem; padding: .2rem .65rem; border-color: var(--line); color: var(--muted); }
+.chip[aria-pressed=true] { background: var(--on); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.chip:hover { background: var(--on); color: var(--ink); }
+.active .chip { color: var(--ink); border-color: var(--muted); }
+.link { border: 0; padding: .2rem .3rem; font-size: .85rem; color: var(--muted); text-decoration: underline; }
+.link:hover { background: transparent; color: var(--ink); }
+.panel { display: grid; gap: .75rem; padding: .9rem 0 1rem; margin-bottom: .6rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: .75rem; }
+.row label { display: grid; gap: .2rem; font-size: .85rem; color: var(--muted); flex: 1 1 9rem; }
+#sources { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .9rem; }
+#sources label { display: inline-flex; gap: .35rem; align-items: center; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h2.day { font-size: .9rem; font-weight: 600; color: var(--muted); margin: 1.25rem 0 .35rem; }
+article { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); gap: 0 .75rem; padding: .7rem 0; border-top: 1px solid var(--line); }
+.when { font-size: .85rem; color: var(--muted); padding-top: .12rem; white-space: nowrap; }
+h3.title { font-size: 1.02rem; line-height: 1.35; margin: 0; font-weight: 650; }
+.badge { font-size: .7rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 .35rem; margin-right: .5rem; vertical-align: .1em; }
+.meta { font-size: .85rem; color: var(--muted); }
+.sev { font-size: .85rem; font-weight: 600; }
+.sev.crit { color: var(--crit); }
+.sev.high { color: var(--high); }
+.excerpt { margin: .15rem 0 .3rem; font-size: .95rem; }
+.compact .excerpt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.url { display: block; font: .78rem/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--muted);
+  overflow-wrap: anywhere; user-select: all; cursor: text; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.colctl { display: inline-flex; gap: .4rem; }
+#list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 1.5rem; }
+h2.day { grid-column: 1 / -1; }
+body.cols-2 main { max-width: 74rem; }
+body.cols-3 main { max-width: 96rem; }
+@media (min-width: 60rem) {
+  body.cols-2 #list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.cols-3 #list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.cols-2 article, body.cols-3 article { display: block; }
+  body.cols-2 .when, body.cols-3 .when { padding: 0 0 .1rem; }
+}
+@media (min-width: 60rem) and (max-width: 84rem) { body.cols-3 #list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 59.99rem) { .colctl { display: none; } body.cols-2 main, body.cols-3 main { max-width: 46rem; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Security feed</h1>
+  <p id="status" role="status">Loading…</p>
 
+  <div class="bar">
+    <input id="q" type="search" maxlength="100" autocomplete="off" placeholder="Search titles and excerpts" aria-label="Search">
+    <button id="toggle" type="button" aria-expanded="false" aria-controls="panel">Filters</button>
+  </div>
 
+  <div class="chips" id="presets" role="group" aria-label="Time range and view">
+    <button class="chip" type="button" data-days="1">24 hours</button>
+    <button class="chip" type="button" data-days="7">7 days</button>
+    <button class="chip" type="button" data-days="30">30 days</button>
+    <button class="chip" type="button" data-days="0">All</button>
+    <button class="chip" type="button" id="crit" aria-pressed="false" hidden>Critical only</button>
+    <span class="spacer"></span>
+    <button class="chip" type="button" id="compact" aria-pressed="false">Compact view</button>
+    <span class="colctl" role="group" aria-label="Columns">
+      <button class="chip" type="button" data-cols="1" aria-pressed="true">1 col</button>
+      <button class="chip" type="button" data-cols="2" aria-pressed="false">2 cols</button>
+      <button class="chip" type="button" data-cols="3" aria-pressed="false">3 cols</button>
+    </span>
+  </div>
+
+  <div class="active" id="active" hidden></div>
+
+  <section class="panel" id="panel" aria-label="Filters" hidden>
+    <div class="row">
+      <label>Tag <select id="tag"><option value="">All tags</option></select></label>
+      <label>From <input id="from" type="date"></label>
+      <label>To <input id="to" type="date"></label>
+      <label>Time zone <select id="tz"></select></label>
+    </div>
+    <div id="sources" aria-label="Sources"></div>
+  </section>
+
+  <div id="list"></div>
+
+  <div class="actions">
+    <button id="more" type="button" hidden>Show more</button>
+    <button id="older" type="button" hidden>Load older month</button>
+    <button id="all" type="button" hidden>Load entire archive</button>
+  </div>
+</main>
+<script src="app.js" defer></script>
+</body>
 </html>

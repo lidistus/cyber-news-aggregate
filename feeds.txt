@@ -1,0 +1,12 @@
+# One source per line:  Name | Feed URL
+# Lines starting with # are ignored. Avoid commas in names.
+# These URLs are from memory; if one fails, check the site for its current feed address.
+
+Krebs on Security | https://krebsonsecurity.com/feed/
+BleepingComputer | https://www.bleepingcomputer.com/feed/
+The Hacker News | https://feeds.feedburner.com/TheHackersNews
+CISA Advisories | https://www.cisa.gov/cybersecurity-advisories/all.xml
+SANS ISC | https://isc.sans.edu/rssfeed.xml
+Schneier on Security | https://www.schneier.com/feed/atom/
+Dark Reading | https://www.darkreading.com/rss.xml
+IC3.GOV | https://www.ic3.gov/CSA/RSS
