@@ -10,3 +10,5 @@ SANS ISC | https://isc.sans.edu/rssfeed.xml
 Schneier on Security | https://www.schneier.com/feed/atom/
 Dark Reading | https://www.darkreading.com/rss.xml
 IC3.GOV | https://www.ic3.gov/CSA/RSS
+Onapsis | https://onapsis.com/feed/
+Cybersecurity Dive | https://www.cybersecuritydive.com/feeds/news/
